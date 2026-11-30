@@ -62,7 +62,7 @@ def MulOp : MyDialect_Op<"mul", [Commutative, SameOperandsAndResultElementType, 
         $input1 `:` type($input1) `,` $input2 `:` type($input2) attr-dict `->` type($res)
     }];
 
-    let hasCanonicalizer = 1; // for automatic c
+    let hasCanonicalizer = 1; // for automatic canonicalization
 }
 
 def FuseAddMulOp : MyDialect_Op<"fused_add_mul", [Commutative, SameOperandsAndResultElementType, Pure]> {
