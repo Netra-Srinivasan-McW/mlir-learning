@@ -3,6 +3,9 @@
 
 #include <memory>
 
+#include "mlir/Pass/Pass.h"
+#include "mlir/IR/PatternMatch.h"
+
 namespace mlir {
 class Pass;
 
@@ -17,6 +20,15 @@ void registerlowerMyDialectToTosaPass();
 
 // Registers the pass flag '--fuse-add-mul' in tools
 void registerFuseAddMulPass();
+
+// Pass 
+// below emits the createCanonAddMul() and impl::CanonAddMulBase declaration
+#define GEN_PASS_DECL_CANONADDMUL 
+// below replaces PassWrapper, getArgument(), getDescription()
+#define GEN_PASS_REGISTRATION
+#include "CanonAddMul.h.inc" 
+void populateCanonAddMulPatterns(RewritePatternSet &patterns);
+
 
 } // namespace mydialect
 } // namespace mlir
