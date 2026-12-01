@@ -56,12 +56,18 @@ set(LLVM_TARGET_DEFINITIONS ${PROJECT_SOURCE_DIR}/include/MyDialect/FuseAddMul.t
 mlir_tablegen(FuseAddMul.inc -gen-rewriters)
 add_public_tablegen_target(FuseAddMulIncGen)
 
+# canonicalization add-mul inc generation
+set(LLVM_TARGET_DEFINITIONS ${PROJECT_SOURCE_DIR}/include/MyDialect/CanonAddMul.td)
+mlir_tablegen(CanonAddMul.h.inc -gen-pass-decls -name MyDialect)
+add_public_tablegen_target(CanonAddMulIncGen)
+
 # build custom dialect library
 add_library(MyDialect
     lib/MyDialect.cpp
     lib/MyOps.cpp
     lib/LowerToTosa.cpp
     lib/FuseAddMul.cpp
+    lib/CanonAddMul.cpp
 )
 
 add_dependencies(MyDialect
@@ -69,7 +75,7 @@ add_dependencies(MyDialect
     MyDialectOpsIncGen
     MyDialectLowerToTosaIncGen
     FuseAddMulIncGen
-    
+    CanonAddMulIncGen
 )
 
 target_link_libraries(MyDialect PUBLIC 
