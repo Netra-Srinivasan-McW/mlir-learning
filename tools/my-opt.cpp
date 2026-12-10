@@ -23,6 +23,9 @@ int main(int argc, char **argv) {
     // Register MLIR's standard transform passes (enables --canonicalize, --cse, etc.)
     mlir::registerCanonicalizerPass();
 
+    // Register pass - canonicalization
+    mlir::mydialect::registerCanonAddMul();
+
     return mlir::failed(
         mlir::MlirOptMain(
             argc,
