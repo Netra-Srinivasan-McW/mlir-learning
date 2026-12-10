@@ -2,6 +2,13 @@ cmake_minimum_required(VERSION 3.20)
 
 project (MyMLIRProject LANGUAGES CXX)
 
+set(STABLEHLO_DIR "/home/mcw/Netra/mlir_learning/stablehlo")
+set(STABLEHLO_BUILD_DIR "${STABLEHLO_DIR}/build")
+set(STABLEHLO_LLVM_BUILD_DIR "${STABLEHLO_DIR}/llvm-build")
+
+set(LLVM_DIR "${STABLEHLO_LLVM_BUILD_DIR}/lib/cmake/llvm" CACHE PATH "LLVM CMake dir")
+set(MLIR_DIR "${STABLEHLO_LLVM_BUILD_DIR}/lib/cmake/mlir" CACHE PATH "MLIR CMake dir")
+
 find_package(MLIR REQUIRED CONFIG)
 
 list(APPEND CMAKE_MODULE_PATH "${MLIR_CMAKE_DIR}")
@@ -20,12 +27,20 @@ include(AddMLIR)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)
 
+# Adding StableHLO's source and build include include_directories
+set(STABLEHLO_DIR "/home/mcw/Netra/mlir_learning/stablehlo")
+set(STABLEHLO_BUILD_DIR "${STABLEHLO_DIR}/build")
+
 include_directories(
     ${LLVM_INCLUDE_DIRS}
     ${MLIR_INCLUDE_DIRS}
     ${PROJECT_SOURCE_DIR}/include
     ${PROJECT_BINARY_DIR}
+    ${STABLEHLO_DIR}
+    ${STABLEHLO_BUILD_DIR}
 )
+
+link_directories(${STABLEHLO_BUILD_DIR}/lib)
 
 # dialect declarations and definitions
 set(LLVM_TARGET_DEFINITIONS
@@ -68,6 +83,7 @@ add_library(MyDialect
     lib/LowerToTosa.cpp
     lib/FuseAddMul.cpp
     lib/CanonAddMul.cpp
+    lib/LowerStablehloToMyDialect.cpp
 )
 
 add_dependencies(MyDialect
@@ -83,6 +99,22 @@ target_link_libraries(MyDialect PUBLIC
     MLIRPass 
     MLIRTransforms 
     MLIRTosaDialect
+    # StableHLO dialect references 
+    # Refer: ~/Netra/mlir_learning/stablehlo/stablehlo/dialect/CMakeLists.txt
+    StablehloOps
+    StablehloAssemblyFormat
+    StablehloBase
+    StablehloTypeInference
+    Version
+    MLIRArithDialect
+    MLIRDataLayoutInterfaces
+    MLIRInferTypeOpInterface
+    MLIRIR
+    MLIRQuantDialect
+    MLIRShapeDialect
+    MLIRSparseTensorDialect
+    MLIRSupport
+    MLIRTensorDialect
 )
 
 # build custom optimizer tool
