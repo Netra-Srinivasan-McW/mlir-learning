@@ -7675,6 +7675,22 @@ func.func @multiply_f16(%arg0: tensor<4xcomplex<f16>>, %arg1: tensor<4xcomplex<f
 
 // -----
 
+// CHECK-LABEL: func @addcmul
+func.func @addcmul(%input: tensor<2x2xf32>, %t1: tensor<2x2xf32>, %t2: tensor<2x2xf32>, %val: tensor<f32>) -> tensor<2x2xf32> {
+  %0 = "stablehlo.addcmul"(%val, %input, %t1, %t2) : (tensor<f32>, tensor<2x2xf32>, tensor<2x2xf32>, tensor<2x2xf32>) -> tensor<2x2xf32>
+  func.return %0 : tensor<2x2xf32>
+}
+
+// -----
+
+func.func @addcmul_shape_mismatch(%input: tensor<2x2xf32>, %t1: tensor<2x3xf32>, %t2: tensor<2x2xf32>, %val: tensor<f32>) -> tensor<2x2xf32> {
+  // expected-error@+1 {{Shapes of tensors mismatched!}}
+  %0 = "stablehlo.addcmul"(%val, %input, %t1, %t2) : (tensor<f32>, tensor<2x2xf32>, tensor<2x3xf32>, tensor<2x2xf32>) -> tensor<2x2xf32>
+  func.return %0 : tensor<2x2xf32>
+}
+
+// -----
+
 // CHECK-LABEL: func @negate_f16
 func.func @negate_f16(%arg0: tensor<4xcomplex<f16>>) -> tensor<4xcomplex<f16>> {
   %0 = "stablehlo.negate"(%arg0) : (tensor<4xcomplex<f16>>) -> tensor<4xcomplex<f16>>

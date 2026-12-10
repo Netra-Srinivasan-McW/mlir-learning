@@ -136,6 +136,9 @@ Tensor mapOp(ArrayRef<Tensor> inputs, Region& computation, Process* process,
 Tensor maxOp(const Tensor& lhs, const Tensor& rhs, ShapedType resultType);
 Tensor minOp(const Tensor& lhs, const Tensor& rhs, ShapedType resultType);
 Tensor multiplyOp(const Tensor& lhs, const Tensor& rhs, ShapedType resultType);
+Tensor addcmulOp(const Tensor& value, const Tensor& input,
+                 const Tensor& tensor1, const Tensor& tensor2,
+                 ShapedType resultType);
 Tensor negOp(const Tensor& operand, ShapedType resultType);
 Tensor notOp(const Tensor& operand, ShapedType resultType);
 SmallVector<InterpreterValue> optimizationBarrierOp(

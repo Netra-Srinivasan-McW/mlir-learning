@@ -1041,6 +1041,31 @@ def StableHLO_MulOp : StableHLO_BinaryElementwiseOp<"multiply",
   }];
 }
 
+def StableHLO_AddCMulOp : StableHLO_Op<"addcmul", 
+      [HLO_Commutative, NoMemoryEffect, HLO_SpeculatableIfAllInputsStatic]> {
+  let summary = "AddCMul Operation";
+  let description = [{
+    Performs element-wise multiplication of tensor1 by tensor2, 
+    multiplies the result by the scalar value and adds it to input.
+
+    Formula:
+    out_i = input_i + value × tensor1_i × tensor2_i for each element (index i) in the tensor
+  }];
+  let arguments = (ins
+        HLO_ScalarTensor:$value,
+        HLO_Tensor:$input,
+        HLO_Tensor:$tensor1,
+        HLO_Tensor:$tensor2
+    );
+  let results = (outs
+        HLO_Tensor:$res
+  );
+  let assemblyFormat = [{
+        $input `:` type($input) `,` $tensor1 `:` type($tensor1) `,` $tensor2 `:` type($tensor2) `,` $value `:` type($value) attr-dict `->` type($res)
+  }];
+  let hasVerifier = 1;
+}
+
 def StableHLO_PowOp : StableHLO_BinaryElementwiseOp<"power",
       [HLO_CompatibleOperandsAndResultType /* pow_c1 */],
       HLO_IntFpOrComplexOrQuantizedIntTensor /* pow_i1, pow_i2 */> {

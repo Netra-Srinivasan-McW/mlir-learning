@@ -875,6 +875,13 @@ SmallVector<InterpreterValue> eval(Region& region,
       auto rhs = scope.findTensor(op.getRhs());
       auto result = multiplyOp(lhs, rhs, op.getType());
       scope.add(op.getResult(), result);
+    } else if (auto op = dyn_cast<AddCMulOp>(operation)) {
+      auto value = scope.findTensor(op.getValue());
+      auto input = scope.findTensor(op.getInput());
+      auto tensor1 = scope.findTensor(op.getTensor1());
+      auto tensor2 = scope.findTensor(op.getTensor2());
+      auto result = addcmulOp(value, input, tensor1, tensor2, op.getType());
+      scope.add(op.getRes(), result);
     } else if (auto op = dyn_cast<NegOp>(operation)) {
       auto operand = scope.findTensor(op.getOperand());
       auto result = negOp(operand, op.getType());
@@ -1210,6 +1217,17 @@ Tensor addOp(const Tensor& lhs, const Tensor& rhs, ShapedType resultType) {
   Tensor result(resultType);
   for (auto it = result.index_begin(); it != result.index_end(); ++it)
     result.set(*it, lhs.get(*it) + rhs.get(*it));
+  return result;
+}
+
+Tensor addcmulOp(const Tensor& value, const Tensor& input,
+                 const Tensor& tensor1, const Tensor& tensor2,
+                 ShapedType resultType) {
+  Tensor result(resultType);
+  Element scalarVal = value.get({});
+  for (auto it = result.index_begin(); it != result.index_end(); ++it)
+    result.set(*it,
+               input.get(*it) + scalarVal * tensor1.get(*it) * tensor2.get(*it));
   return result;
 }
 

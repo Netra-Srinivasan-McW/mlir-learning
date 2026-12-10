@@ -23,6 +23,11 @@ func.func @test_add(%arg0: tensor<2xi1>) -> tensor<2xi1> {
   func.return %0 : tensor<2xi1>
 }
 
+func.func @test_addcmul(%input: tensor<2x2xf32>, %t1: tensor<2x2xf32>, %t2: tensor<2x2xf32>, %val: tensor<f32>) -> tensor<2x2xf32> {
+  %0 = "stablehlo.addcmul"(%val, %input, %t1, %t2) : (tensor<f32>, tensor<2x2xf32>, tensor<2x2xf32>, tensor<2x2xf32>) -> tensor<2x2xf32>
+  func.return %0 : tensor<2x2xf32>
+}
+
 func.func @test_after_all(%arg0: !stablehlo.token, %arg1: !stablehlo.token) -> !stablehlo.token {
   %0 = "stablehlo.after_all"(%arg0, %arg1) : (!stablehlo.token, !stablehlo.token) -> !stablehlo.token
   func.return %0 : !stablehlo.token

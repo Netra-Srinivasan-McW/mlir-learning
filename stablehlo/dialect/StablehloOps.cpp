@@ -307,6 +307,24 @@ LogicalResult AddOp::verify() {
 }
 
 //===----------------------------------------------------------------------===//
+// AddCMulOp
+//===----------------------------------------------------------------------===//
+
+LogicalResult AddCMulOp::verify() {
+  mlir::ShapedType inputType = cast<ShapedType>(getInput().getType());
+  mlir::ShapedType t1Type = cast<ShapedType>(getTensor1().getType());
+  mlir::ShapedType t2Type = cast<ShapedType>(getTensor2().getType());
+  mlir::ShapedType resType = cast<ShapedType>(getRes().getType());
+
+  if (failed(verifyCompatibleShape(inputType, t1Type)) ||
+      failed(verifyCompatibleShape(inputType, t2Type)) ||
+      failed(verifyCompatibleShape(inputType, resType))) {
+    return emitOpError("Shapes of tensors mismatched!");
+  }
+  return success();
+}
+
+//===----------------------------------------------------------------------===//
 // AfterAllOp
 //===----------------------------------------------------------------------===//
 

@@ -1108,6 +1108,18 @@ func.func @multiply(%static_arg: tensor<2xf64>, %dynamic_arg: tensor<?xf64>) {
 
 // -----
 
+// CHECK-LABEL: func @addcmul
+// CHECK-NEXT: return
+func.func @addcmul(%static_arg: tensor<2xf64>, %dynamic_arg: tensor<?xf64>, %val: tensor<f64>) {
+  %0 = "stablehlo.addcmul"(%val, %static_arg, %static_arg, %static_arg) : (tensor<f64>, tensor<2xf64>, tensor<2xf64>, tensor<2xf64>) -> tensor<?xf64>
+  "hlo_test_speculatability.is_speculatable"(%0) : (tensor<?xf64>) -> ()
+  %1 = "stablehlo.addcmul"(%val, %dynamic_arg, %static_arg, %static_arg) : (tensor<f64>, tensor<?xf64>, tensor<2xf64>, tensor<2xf64>) -> tensor<?xf64>
+  "hlo_test_speculatability.is_not_speculatable"(%1) : (tensor<?xf64>) -> ()
+  return
+}
+
+// -----
+
 // CHECK-LABEL: func @power
 // CHECK-NEXT: return
 func.func @power(%static_arg: tensor<2xf64>, %dynamic_arg: tensor<?xf64>) {

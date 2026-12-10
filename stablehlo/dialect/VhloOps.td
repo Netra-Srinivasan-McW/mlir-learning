@@ -926,6 +926,16 @@ def VHLO_MinOpV1 : VHLO_Op<"minimum_v1", "0.9.0", "current"> {
   let results = (outs VHLO_AnyType:$result);
 }
 
+def VHLO_AddCMulOpV1 : VHLO_Op<"addcmul_v1", "0.9.0", "current"> {
+  let arguments = (ins
+        VHLO_AnyType:$value,
+        VHLO_AnyType:$input,
+        VHLO_AnyType:$tensor1,
+        VHLO_AnyType:$tensor2
+    );
+  let results = (outs VHLO_AnyType:$res);
+}
+
 def VHLO_MulOpV1 : VHLO_Op<"multiply_v1", "0.9.0", "current"> {
   let arguments = (ins VHLO_AnyType:$lhs, VHLO_AnyType:$rhs);
   let results = (outs VHLO_AnyType:$result);
