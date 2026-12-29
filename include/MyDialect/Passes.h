@@ -14,12 +14,16 @@ namespace mydialect {
 // pass creation initialization
 std::unique_ptr<Pass> createLowerMyDialectToTosaPass();
 std::unique_ptr<Pass> createFuseAddMulPass();
+std::unique_ptr<Pass> createLowerStablehloToMyDialectPass();
 
 // Registers the pass flag '--lower-mydialect-to-tosa' in tools
 void registerlowerMyDialectToTosaPass();
 
 // Registers the pass flag '--fuse-add-mul' in tools
 void registerFuseAddMulPass();
+
+// Registers the pass flag '--lower-stablehlo-to-mydialect' in tools
+void registerLowerStablehloToMyDialectPass();
 
 // Pass 
 // below emits the createCanonAddMul() and impl::CanonAddMulBase declaration

@@ -5,6 +5,8 @@
 #include "mlir/Tools/mlir-opt/MlirOptMain.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
 #include "mlir/Dialect/Tosa/IR/TosaOps.h"
+#include "stablehlo/dialect/StablehloOps.h"
+#include "mlir/Dialect/Quant/IR/Quant.h" // all dialects used in IRs, patterns and passes to be mentioned here
 
 #include "mlir/Transforms/Passes.h" // for --canonicalize registration
 
@@ -15,10 +17,13 @@ int main(int argc, char **argv) {
     registry.insert<mlir::mydialect::MyDialect>();
     registry.insert<mlir::func::FuncDialect>();
     registry.insert<mlir::tosa::TosaDialect>();
+    registry.insert<mlir::stablehlo::StablehloDialect>();
+    registry.insert<mlir::quant::QuantDialect>(); // for quantization dtype handling in const
 
     // Register pass CLI flag
     mlir::mydialect::registerlowerMyDialectToTosaPass();
     mlir::mydialect::registerFuseAddMulPass();
+    mlir::mydialect::registerLowerStablehloToMyDialectPass();
 
     // Register MLIR's standard transform passes (enables --canonicalize, --cse, etc.)
     mlir::registerCanonicalizerPass();

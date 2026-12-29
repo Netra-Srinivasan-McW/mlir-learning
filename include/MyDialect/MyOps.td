@@ -38,7 +38,7 @@ def AddOp : MyDialect_Op<"sum", [Commutative, SameOperandsAndResultElementType, 
     }];
 }
 
-def ConstantOp : MyDialect_Op<"const", [Pure]> {
+def ConstantOp : MyDialect_Op<"const", [Pure, ConstantLike]> {
     let summary = "Receives a value as constant";
 
     let arguments = (ins TypedAttrInterface:$input);
