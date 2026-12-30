@@ -15,6 +15,7 @@ namespace mydialect {
 std::unique_ptr<Pass> createLowerMyDialectToTosaPass();
 std::unique_ptr<Pass> createFuseAddMulPass();
 std::unique_ptr<Pass> createLowerStablehloToMyDialectPass();
+std::unique_ptr<Pass> createLowerMyDialectToArithPass();
 
 // Registers the pass flag '--lower-mydialect-to-tosa' in tools
 void registerlowerMyDialectToTosaPass();
@@ -33,6 +34,7 @@ void registerLowerStablehloToMyDialectPass();
 #include "CanonAddMul.h.inc" 
 void populateCanonAddMulPatterns(RewritePatternSet &patterns);
 
+void registerLowerMyDialectToArithPass();
 
 } // namespace mydialect
 } // namespace mlir

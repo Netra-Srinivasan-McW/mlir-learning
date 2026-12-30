@@ -45,6 +45,7 @@ def ConstantOp : MyDialect_Op<"const", [Pure, ConstantLike]> {
     let results = (outs AnyType:$res);
     let assemblyFormat = "$input attr-dict `->` type($res)";
     // let assemblyFormat = "attr-dict $input";
+    let hasFolder = 1;
 }
 
 def MulOp : MyDialect_Op<"mul", [Commutative, SameOperandsAndResultElementType, Pure]> {

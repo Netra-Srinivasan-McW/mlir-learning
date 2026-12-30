@@ -9,6 +9,7 @@
 #include "mlir/Dialect/Quant/IR/Quant.h" // all dialects used in IRs, patterns and passes to be mentioned here
 
 #include "mlir/Transforms/Passes.h" // for --canonicalize registration
+#include "mlir/Conversion/Passes.h" // for CLI testing of llvm lowering
 
 int main(int argc, char **argv) {
     mlir::DialectRegistry registry;
@@ -24,12 +25,18 @@ int main(int argc, char **argv) {
     mlir::mydialect::registerlowerMyDialectToTosaPass();
     mlir::mydialect::registerFuseAddMulPass();
     mlir::mydialect::registerLowerStablehloToMyDialectPass();
+    mlir::mydialect::registerLowerMyDialectToArithPass();
 
     // Register MLIR's standard transform passes (enables --canonicalize, --cse, etc.)
     mlir::registerCanonicalizerPass();
 
     // Register pass - canonicalization
     mlir::mydialect::registerCanonAddMul();
+
+    // for CLI testing of llvm lowering
+    mlir::registerArithToLLVMConversionPass();
+    mlir::registerConvertFuncToLLVMPass();
+    mlir::registerReconcileUnrealizedCastsPass();
 
     return mlir::failed(
         mlir::MlirOptMain(

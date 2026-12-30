@@ -1,0 +1,2 @@
+add_subdirectory(mydialect)
+add_subdirectory(CAPI)

@@ -15,3 +15,7 @@ void mlir::mydialect::MulOp::getCanonicalizationPatterns(
     mlir::RewritePatternSet &results, mlir::MLIRContext *context) {
   populateWithGenerated(results);
 }
+
+mlir::OpFoldResult mlir::mydialect::ConstantOp::fold(FoldAdaptor adaptor) {
+  return getInput();
+}
