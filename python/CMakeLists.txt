@@ -23,6 +23,7 @@ declare_mlir_python_extension(MyDialectPythonSources.NanobindExtension
     MLIRCAPITosa
     MLIRCAPIBufferization
     MLIRCAPITransforms
+    MLIRCAPIConversion
     MyDialectCAPI
 )
 

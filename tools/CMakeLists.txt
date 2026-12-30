@@ -8,4 +8,7 @@ target_link_libraries(my-opt PRIVATE
     MLIROptLib
     MLIRFuncDialect
     MLIRTosaDialect
+    MLIRArithToLLVM
+    MLIRFuncToLLVM
+    MLIRReconcileUnrealizedCasts
 )
