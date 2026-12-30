@@ -6,4 +6,5 @@ void mydialectRegisterAllPasses(void) {
     mlir::mydialect::registerFuseAddMulPass();
     mlir::mydialect::registerLowerStablehloToMyDialectPass();
     mlir::mydialect::registerCanonAddMulPass();
+    mlir::mydialect::registerLowerMyDialectToArithPass();
 }

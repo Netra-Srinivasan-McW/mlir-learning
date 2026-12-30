@@ -6,6 +6,7 @@ add_library(MyDialect
     FuseAddMul.cpp
     CanonAddMul.cpp
     LowerStablehloToMyDialect.cpp
+    LowerToArith.cpp
 )
 
 add_dependencies(MyDialect

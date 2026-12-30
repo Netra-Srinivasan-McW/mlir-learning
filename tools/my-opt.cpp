@@ -24,6 +24,7 @@ int main(int argc, char **argv) {
     mlir::mydialect::registerlowerMyDialectToTosaPass();
     mlir::mydialect::registerFuseAddMulPass();
     mlir::mydialect::registerLowerStablehloToMyDialectPass();
+    mlir::mydialect::registerLowerMyDialectToArithPass();
 
     // Register MLIR's standard transform passes (enables --canonicalize, --cse, etc.)
     mlir::registerCanonicalizerPass();
