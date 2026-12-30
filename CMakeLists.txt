@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project (MyMLIRProject LANGUAGES CXX)
+project (MyMLIRProject LANGUAGES CXX C)
 
 set(STABLEHLO_DIR "/home/mcw/Netra/mlir_learning/stablehlo")
 set(STABLEHLO_BUILD_DIR "${STABLEHLO_DIR}/build")
@@ -12,6 +12,7 @@ set(MLIR_DIR "${STABLEHLO_LLVM_BUILD_DIR}/lib/cmake/mlir" CACHE PATH "MLIR CMake
 find_package(MLIR REQUIRED CONFIG)
 
 list(APPEND CMAKE_MODULE_PATH "${MLIR_CMAKE_DIR}")
+list(APPEND CMAKE_MODULE_PATH "${LLVM_CMAKE_DIR}")
 
 set(MY_DIALECT_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(MY_DIALECT_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR})
@@ -23,6 +24,8 @@ endif()
 
 include(AddLLVM)
 include(AddMLIR)
+include(HandleLLVMOptions)
+
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)
@@ -31,103 +34,40 @@ set(CMAKE_CXX_STANDARD_REQUIRED YES)
 set(STABLEHLO_DIR "/home/mcw/Netra/mlir_learning/stablehlo")
 set(STABLEHLO_BUILD_DIR "${STABLEHLO_DIR}/build")
 
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
 include_directories(
     ${LLVM_INCLUDE_DIRS}
     ${MLIR_INCLUDE_DIRS}
     ${PROJECT_SOURCE_DIR}/include
-    ${PROJECT_BINARY_DIR}
+    ${PROJECT_BINARY_DIR}/include
+    ${PROJECT_BINARY_DIR}/include/MyDialect
     ${STABLEHLO_DIR}
     ${STABLEHLO_BUILD_DIR}
 )
 
 link_directories(${STABLEHLO_BUILD_DIR}/lib)
 
-# dialect declarations and definitions
-set(LLVM_TARGET_DEFINITIONS
-    ${PROJECT_SOURCE_DIR}/include/MyDialect/MyDialect.td
-)
+add_subdirectory(include)
+add_subdirectory(lib)
 
-mlir_tablegen(MyDialect.h.inc -gen-dialect-decls)
-mlir_tablegen(MyDialect.cpp.inc -gen-dialect-defs)
-add_public_tablegen_target(MyDialectDialectIncGen)
+if(MLIR_ENABLE_BINDINGS_PYTHON)
+  message(STATUS "Enabling Python API")
+  include(MLIRDetectPythonEnv)
+  mlir_configure_python_dev_packages()
+  if(NOT MLIR_PYTHON_PACKAGE_PREFIX)
+    set(MLIR_PYTHON_PACKAGE_PREFIX "mlir_mydialect" CACHE STRING "" FORCE)
+  endif()
+  if(NOT MLIR_BINDINGS_PYTHON_NB_DOMAIN)
+    set(MLIR_BINDINGS_PYTHON_NB_DOMAIN "mlir_mydialect" CACHE STRING "" FORCE)
+  endif()
+  if(NOT MLIR_BINDINGS_PYTHON_INSTALL_PREFIX)
+    set(MLIR_BINDINGS_PYTHON_INSTALL_PREFIX "python_packages/mydialect/${MLIR_PYTHON_PACKAGE_PREFIX}" CACHE STRING "" FORCE)
+  endif()
+  add_subdirectory(python)
+endif()
 
-# operation declarations and definitions
-set(LLVM_TARGET_DEFINITIONS
-    ${PROJECT_SOURCE_DIR}/include/MyDialect/MyOps.td
-)
-
-mlir_tablegen(MyOps.h.inc -gen-op-decls)
-mlir_tablegen(MyOps.cpp.inc -gen-op-defs)
-add_public_tablegen_target(MyDialectOpsIncGen)
-
-# pattern rewrite - only .inc since it is an internal implementation
-# and everything is defined in a single file
-
-set(LLVM_TARGET_DEFINITIONS ${PROJECT_SOURCE_DIR}/include/MyDialect/MyDialectToTosa.td)
-mlir_tablegen(LowerToTosa.inc -gen-rewriters)
-add_public_tablegen_target(MyDialectLowerToTosaIncGen)
-
-set(LLVM_TARGET_DEFINITIONS ${PROJECT_SOURCE_DIR}/include/MyDialect/FuseAddMul.td)
-mlir_tablegen(FuseAddMul.inc -gen-rewriters)
-add_public_tablegen_target(FuseAddMulIncGen)
-
-# canonicalization add-mul inc generation
-set(LLVM_TARGET_DEFINITIONS ${PROJECT_SOURCE_DIR}/include/MyDialect/CanonAddMul.td)
-mlir_tablegen(CanonAddMul.h.inc -gen-pass-decls -name MyDialect)
-add_public_tablegen_target(CanonAddMulIncGen)
-
-# build custom dialect library
-add_library(MyDialect
-    lib/MyDialect.cpp
-    lib/MyOps.cpp
-    lib/LowerToTosa.cpp
-    lib/FuseAddMul.cpp
-    lib/CanonAddMul.cpp
-    lib/LowerStablehloToMyDialect.cpp
-)
-
-add_dependencies(MyDialect
-    MyDialectDialectIncGen
-    MyDialectOpsIncGen
-    MyDialectLowerToTosaIncGen
-    FuseAddMulIncGen
-    CanonAddMulIncGen
-)
-
-target_link_libraries(MyDialect PUBLIC 
-    MLIRIR 
-    MLIRPass 
-    MLIRTransforms 
-    MLIRTosaDialect
-    # StableHLO dialect references 
-    # Refer: ~/Netra/mlir_learning/stablehlo/stablehlo/dialect/CMakeLists.txt
-    StablehloOps
-    StablehloAssemblyFormat
-    StablehloBase
-    StablehloTypeInference
-    Version
-    MLIRArithDialect
-    MLIRDataLayoutInterfaces
-    MLIRInferTypeOpInterface
-    MLIRIR
-    MLIRQuantDialect
-    MLIRShapeDialect
-    MLIRSparseTensorDialect
-    MLIRSupport
-    MLIRTensorDialect
-)
-
-# build custom optimizer tool
-add_executable(my-opt tools/my-opt.cpp)
-
-target_compile_options(MyDialect PRIVATE -fno-rtti)
-target_compile_options(my-opt PRIVATE -fno-rtti)
-
-target_link_libraries(my-opt PRIVATE
-    MyDialect
-    MLIROptLib
-    MLIRFuncDialect
-    MLIRTosaDialect
-)
-
-add_subdirectory(test)
+add_subdirectory(tools)
+if(MLIR_INCLUDE_TESTS)
+  add_subdirectory(test)
+endif()
